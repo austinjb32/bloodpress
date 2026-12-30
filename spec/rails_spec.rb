@@ -102,6 +102,7 @@ RSpec.describe "Rails" do
       expect(Bloodpress::Assets.read("/../../../../../../../../../../etc/hosts")).to be_nil
       expect(Bloodpress::Assets.read("#{'/%2e%2e' * 10}/etc/hosts")).to be_nil
       expect { view.blood_pdf_stylesheet_tag("/nope.css") }.to raise_error(Bloodpress::InvalidOptionError, /nope/)
+      expect { view.blood_pdf_image_tag("/nope.png") }.to raise_error(Bloodpress::InvalidOptionError, /nope/)
     end
   end
 

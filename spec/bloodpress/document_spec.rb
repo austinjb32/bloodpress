@@ -73,9 +73,36 @@ RSpec.describe Bloodpress::Document do
       expect { Bloodpress.new("x", format: "Nope").to_pdf }.to raise_error(Bloodpress::InvalidOptionError)
       expect { Bloodpress.new("x", timeout: 0).to_pdf }.to raise_error(Bloodpress::InvalidOptionError)
     end
+
+    it "names the mistake in an option" do
+      {
+        { nonsense: 1 } => /nonsense/,
+        { width: "10cm" } => /both width and height/,
+        { margin: { middle: 1 } } => /middle/,
+        { viewport: { depth: 1 } } => /depth/,
+        { emulate_media: "tv" } => /print or screen/
+      }.each do |options, message|
+        expect { Bloodpress.new("x", options).to_pdf }.to raise_error(Bloodpress::InvalidOptionError, message)
+      end
+    end
+
+    it "accepts screen styles for images" do
+      expect(png_size(Bloodpress.new("x", emulate_media: "screen", viewport: { width: 50, height: 40 }).to_png))
+        .to eq([50, 40])
+    end
   end
 
   describe "input" do
+    it "refuses a document over the browser's limit" do
+      html = "x" * (Bloodpress::Server::MAX_BODY_BYTES + 1)
+      expect { Bloodpress.new(html).to_pdf }.to raise_error(Bloodpress::InvalidOptionError, /16 MB/)
+    end
+
+    it "keeps a page's own base address" do
+      html = "<base href='https://own.example/'><a id=a href=x>l</a><script>a.textContent = a.href</script>"
+      expect(Bloodpress.new(html, display_url: "https://other.example/").to_text).to include("https://own.example/x")
+    end
+
     it "makes one blank page from nothing" do
       pdf = Bloodpress.new("").to_pdf
       expect(pdf_reader(pdf).page_count).to eq(1)

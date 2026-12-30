@@ -5,7 +5,9 @@ RSpec.describe Bloodpress::Installer do
     expect(described_class.asset(os: "darwin24", cpu: "arm64")).to eq("blood-browser-macos-arm64.gz")
     expect(described_class.asset(os: "linux-gnu", cpu: "x86_64")).to eq("blood-browser-linux-x64.gz")
     expect(described_class.asset(os: "linux-gnu", cpu: "aarch64")).to eq("blood-browser-linux-arm64.gz")
-    expect { described_class.asset(os: "darwin24", cpu: "x86_64") }.to raise_error(Bloodpress::InstallError)
+    [%w[darwin24 x86_64], %w[linux-gnu riscv64], %w[mingw32 x64]].each do |os, cpu|
+      expect { described_class.asset(os:, cpu:) }.to raise_error(Bloodpress::InstallError, /no supported program/)
+    end
   end
 
   it "installs nothing when the download doesn't match its checksum" do
@@ -32,5 +34,37 @@ RSpec.describe Bloodpress::Installer do
   it "refuses downloads that aren't HTTPS" do
     expect { described_class.new.send(:download, URI("http://example.com/x")) }
       .to raise_error(Bloodpress::InstallError, /HTTPS/)
+  end
+
+  describe "downloading" do
+    let(:address) { URI("https://example.com/browser.gz") }
+
+    def response(type, code, body: nil, location: nil)
+      type.new("1.1", code, "").tap do |answer|
+        answer["location"] = location if location
+        allow(answer).to receive(:body).and_return(body)
+      end
+    end
+
+    def redirect(location) = response(Net::HTTPFound, "302", location:)
+
+    def download(*responses)
+      allow(Net::HTTP).to receive(:start).and_return(*responses)
+      described_class.new.send(:download, address)
+    end
+
+    it "follows redirects" do
+      expect(download(redirect("/moved"), response(Net::HTTPOK, "200", body: "program"))).to eq("program")
+      expect(Net::HTTP).to have_received(:start).twice
+    end
+
+    it "stops at a redirect that isn't HTTPS, or after too many" do
+      expect { download(redirect("http://example.com/x")) }.to raise_error(Bloodpress::InstallError, /HTTPS/)
+      expect { download(redirect("/again")) }.to raise_error(Bloodpress::InstallError, /Too many redirects/)
+    end
+
+    it "reports a failed download" do
+      expect { download(response(Net::HTTPNotFound, "404")) }.to raise_error(Bloodpress::InstallError, /404/)
+    end
   end
 end
