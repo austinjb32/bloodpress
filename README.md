@@ -15,7 +15,7 @@ It's an alternative to Grover: see [the speed comparison](#speed) and [how to sw
 ## Install
 
 ```ruby
-gem "bloodpress", github: "austinjb32/bloodpress"
+gem "bloodpress"
 ```
 
 ```bash
