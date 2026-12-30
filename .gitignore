@@ -1,0 +1,10 @@
+.bundle/
+Gemfile.lock
+pkg/
+tmp/
+*.gem
+.rspec_status
+coverage/
+reproduce-*.pdf
+node_modules/
+package-lock.json

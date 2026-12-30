@@ -1,0 +1,22 @@
+name: Idea
+description: Something you'd like the gem to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like to write it?
+      description: An example of the Ruby code you wish worked. If another gem has it, name the option.
+      render: ruby
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you help?
+      options:
+        - label: I'd like to open a pull request for this

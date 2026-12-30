@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "bloodpress"
+
+begin
+  case ARGV
+  in ["install"] then puts Bloodpress::Installer.new.install
+  in ["path"] then puts Bloodpress.configuration.executable
+  in ["version"] then puts "gem #{Bloodpress::VERSION}, browser #{Bloodpress::BROWSER_VERSION}"
+  else abort "Usage: bloodpress install|path|version"
+  end
+rescue Bloodpress::Error => e
+  abort e.message
+end

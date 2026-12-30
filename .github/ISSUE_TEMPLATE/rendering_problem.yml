@@ -1,0 +1,37 @@
+name: Page looks wrong
+description: The PDF or image doesn't match what Chrome makes
+labels: [rendering]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Most of these come from Blood Browser rather than this gem. If `blood-browser pdf` shows the same
+        problem, please report it to Blood Browser. Use made-up data in files and pictures.
+  - type: textarea
+    id: html
+    attributes:
+      label: Smallest HTML and CSS that shows it
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options you used
+      placeholder: "format: \"A4\", margin: \"10mm\""
+      render: ruby
+  - type: textarea
+    id: compare
+    attributes:
+      label: Bloodpress and Chrome results
+      description: Drag in both files or pictures.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: "Output of `bundle exec bloodpress version`, and your operating system"
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/austinjb32/bloodpress/security/advisories/new
+    about: Please report security problems privately, not in an issue.
+  - name: Problem in Blood Browser itself
+    url: https://github.com/context-dot-dev/blood-browser/issues
+    about: If the blood-browser command alone shows the same problem, report it to that project.
