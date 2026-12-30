@@ -208,6 +208,43 @@ often: these are other people's websites.
 - It doesn't get your app's environment variables, and document contents don't appear in the process list.
 - HTML you pass in can't read files on the machine. The specs check this.
 
+## When to use it
+
+Bloodpress suits invoices, reports, tickets and other pages your own app makes, especially when you make a lot of them
+or don't want Node and Chrome on your servers.
+
+Choose [Grover](https://github.com/Studiosity/grover) or another Chrome-based tool when:
+
+- you need something stable and proven in production
+- the HTML comes from people you don't trust
+- the output has to match Chrome exactly
+- you run on Windows, an Intel Mac, or an older processor. On Linux, Blood Browser needs AVX2 (x86-64) or
+  Armv8.2 with dot-product instructions (Arm).
+
+## Use it with AI agents
+
+Coding agents may not know this gem yet. Paste this into your app's `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+## PDFs: use Bloodpress
+
+This app makes PDFs with the `bloodpress` gem, not Grover, Puppeteer or Chrome.
+Docs: https://github.com/austinjb32/bloodpress
+
+- Setup: `bundle install`, `bin/rails generate bloodpress:install`, then `bin/rails bloodpress:install` to download
+  the browser. Run the last one in Docker builds and on servers too.
+- In a controller: `format.pdf { render blood_pdf: true, layout: "pdf", filename: "invoice.pdf", pdf: { format: "A4" } }`
+- Anywhere else: `Bloodpress.new(html, format: "A4", margin: "10mm").to_pdf`
+- In PDF layouts, use `blood_pdf_stylesheet_tag` and `blood_pdf_image_tag`. The normal Rails tags can make every Puma
+  thread wait on another.
+- Headers, footers and page numbers use CSS `@page` margin boxes. `header_template` and `footer_template` don't work.
+- PDFs always use print styles. Unknown options raise an error, so check the README instead of guessing.
+- Only pass HTML you trust. Never pass unchecked user input: text starting with `https://` is opened as a web address.
+- After changing a template, make the PDF and look at it. The output can differ from Chrome's.
+```
+
+Agents working on Bloodpress itself should read [AGENTS.md](AGENTS.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as [SECURITY.md](SECURITY.md) explains.

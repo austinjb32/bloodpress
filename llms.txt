@@ -1,0 +1,23 @@
+# Bloodpress
+
+> A Ruby gem that turns HTML or a web address into PDFs, images, HTML, text and Markdown, for Ruby and Rails. It's an alternative to Grover that runs Blood Browser, so it doesn't need Node, Puppeteer or Chrome.
+
+Bloodpress is experimental, and Blood Browser is pre-alpha and hasn't had a security audit. Use it only with HTML you trust.
+
+- Install: add `gem "bloodpress"`, then run `bundle exec bloodpress install` to download the browser
+- Ruby: `Bloodpress.new("<h1>Hello</h1>", format: "A4").to_pdf`
+- Rails: `render blood_pdf: true, layout: "pdf", filename: "invoice.pdf"`
+- Needs Ruby 3.3+, on Linux with glibc 2.28+ or an Apple silicon Mac with macOS 15+
+- Page numbers, headers and footers use CSS `@page` margin boxes, not Puppeteer's templates
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/austinjb32/bloodpress/main/README.md): setup, options, settings, switching from Grover, and benchmarks
+- [Changelog](https://raw.githubusercontent.com/austinjb32/bloodpress/main/CHANGELOG.md): what changed in each version
+- [Security](https://raw.githubusercontent.com/austinjb32/bloodpress/main/SECURITY.md): what is and isn't protected
+
+## Optional
+
+- [Contributing](https://raw.githubusercontent.com/austinjb32/bloodpress/main/CONTRIBUTING.md): design reasons, tests and pull requests
+- [Agent instructions](https://raw.githubusercontent.com/austinjb32/bloodpress/main/AGENTS.md): for coding agents changing the gem itself
+- [RubyGems](https://rubygems.org/gems/bloodpress): published versions
