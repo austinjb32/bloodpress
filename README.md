@@ -14,6 +14,8 @@ It's an alternative to Grover: see [the speed comparison](#speed) and [how to sw
 
 ## Install
 
+Add it to your Gemfile:
+
 ```ruby
 gem "bloodpress"
 ```
@@ -24,7 +26,7 @@ bin/rails generate bloodpress:install   # adds config/initializers/bloodpress.rb
 bin/rails bloodpress:install            # downloads the browser
 ```
 
-The second command downloads Blood Browser 0.1.12 (about 13 MB) to `~/.cache/bloodpress` and checks it
+The last command downloads Blood Browser 0.1.12 (about 13 MB) to `~/.cache/bloodpress` and checks it
 against a SHA-256 stored in this gem. Outside Rails, run `bundle exec bloodpress install`. Run it on each
 server or in your Docker build too, or set `BLOODPRESS_BROWSER_PATH` to a program you already have.
 
@@ -45,14 +47,24 @@ end
 `true` uses the action's own template. You can also give a name, such as `"invoices/show"`. It takes `layout`,
 `locals`, `assigns`, `filename`, `disposition`, `status` and `pdf` (the options below).
 
-**Use these helpers for CSS and images in your PDF layout:**
+The example needs a layout for PDFs, `app/views/layouts/pdf.html.erb`:
 
 ```erb
-<%= blood_pdf_stylesheet_tag "application" %>
-<%= blood_pdf_image_tag "logo.png" %>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Invoice</title>
+    <%= blood_pdf_stylesheet_tag "application" %>
+  </head>
+  <body>
+    <%= blood_pdf_image_tag "logo.png", alt: "Acme Traders" %>
+    <%= yield %>
+  </body>
+</html>
 ```
 
-They embed the files in the page. With `stylesheet_link_tag`, the browser has to ask your app for the CSS
+**Use these two helpers for CSS and images.** They embed the files in the page. With `stylesheet_link_tag`, the browser has to ask your app for the CSS
 while your app waits for the PDF. If every Puma thread is making a PDF, they all wait until they time out.
 
 ## Use it anywhere
@@ -75,7 +87,8 @@ opened as a web address.
 
 ## Options
 
-Unknown options raise `Bloodpress::UnsupportedOptionError`.
+Pass these to `Bloodpress.new`, to `pdf:` in a controller, or to `config.options` as defaults. Image options are ignored
+for PDFs, and PDF options for images. Unknown options raise `Bloodpress::UnsupportedOptionError`.
 
 | For | Options |
 |---|---|
@@ -84,6 +97,12 @@ Unknown options raise `Bloodpress::UnsupportedOptionError`.
 | Waiting | `wait_until`, `wait_for_selector`, `wait_for_function`, `wait_for_timeout`, `timeout` (milliseconds, 30,000 by default) |
 | Page | `viewport`, `device_scale_factor`, `emulate_media`, `execute_script`, `javascript_enabled`, `display_url`, `timezone` |
 | Requests | `cookies`, `extra_http_headers`, `user_agent`, `username` with `password` (basic sign-in, for web addresses) |
+
+- **Lengths** for `width`, `height` and `margin` use `px`, `mm`, `cm`, `in` or `pt`. Plain numbers are pixels.
+- **`viewport`** is a hash with `width`, `height` and `device_scale_factor`.
+- **`emulate_media`** is `"print"` or `"screen"`. PDFs always use print styles, so `"screen"` is only for images and text.
+- **`display_url`** is the address that relative links and images start from.
+- **`timeout`** can be up to 600,000 (10 minutes).
 
 ### Page numbers, headers and footers
 
@@ -113,6 +132,9 @@ end
 - **`workers`**: page processes in `:server` mode. The default is one per CPU core, up to 4.
 - **`allow_private_networks`**: lets pages load from localhost and internal addresses. It's off by default;
   the generated initializer turns it on in development and test.
+- **`launch_timeout`**: seconds to wait for the browser to start. The default is 10.
+- **`install_directory`**: where the browser is installed. The default is `~/.cache/bloodpress`.
+- **`executable_path`**: a Blood Browser program to use instead. The default is `BLOODPRESS_BROWSER_PATH`, if it's set.
 
 ### PDFs by URL
 
@@ -122,8 +144,8 @@ Optional middleware makes `/invoices/1.pdf` a PDF of `/invoices/1`. In `config/a
 config.middleware.use Bloodpress::Middleware, only: %r{\A/invoices/}
 ```
 
-Add `formats: [:pdf, :png, :jpeg]` to cover image addresses too, and `except:` to leave pages out. Your app handles
-the request as usual, so sign-in checks still apply.
+Add `formats: [:pdf, :png, :jpeg]` to cover image addresses too, `except:` to leave pages out, and
+`options: { format: "A4" }` to set options. Your app handles the request as usual, so sign-in checks still apply.
 
 ## Switching from Grover
 

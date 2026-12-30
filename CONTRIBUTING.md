@@ -57,13 +57,12 @@ obvious from the code go here:
 
 ## Speed
 
-`benchmark/invoices.rb` compares Bloodpress with Grover. Please include before and after numbers with changes to
-`server.rb`, `pool.rb` or `document.rb`.
+`benchmark/invoices.rb` compares Bloodpress with Grover on local pages, and `benchmark/scraping.rb` on live websites.
+Please include before and after numbers from `invoices.rb` with changes to `server.rb`, `pool.rb` or `document.rb`.
 
 ## Updating Blood Browser
 
-Change `BROWSER_VERSION` in `lib/bloodpress/version.rb` and all three SHA-256 values in
-`lib/bloodpress/installer.rb` together, taking the values
-from that release's `SHA256SUMS`. Only maintainers merge these, after checking the release themselves.
+Change `BROWSER_VERSION` in `lib/bloodpress/version.rb` and all three SHA-256 values in `lib/bloodpress/installer.rb`
+together, taking the values from that release's `SHA256SUMS`. Only maintainers merge these, after checking the release themselves.
 
 By contributing, you agree that your work is released under the MIT license.

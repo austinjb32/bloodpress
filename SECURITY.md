@@ -6,8 +6,8 @@ Say which version you use and how to reproduce the problem. Only the latest vers
 
 ## What to expect
 
-Bloodpress runs [Blood Browser](https://github.com/context-dot-dev/blood-browser), which is pre-alpha and hasn't had
-a security audit. **Only convert HTML you trust.** Problems in the browser itself should go to
+Bloodpress runs [Blood Browser](https://github.com/context-dot-dev/blood-browser), which is written in
+[Blood](https://github.com/anomalyco/blood). Both are pre-alpha and haven't had a security audit. **Only convert HTML you trust.** Problems in the browser itself should go to
 [that project](https://github.com/context-dot-dev/blood-browser/security).
 
 These count as security problems in Bloodpress:
